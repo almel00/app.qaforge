@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QAForge — Finally, Kill the Spreadsheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --v50:#f4f4fe;--v100:#edeafd;--v200:#dcd8fc;--v300:#c2b9f9;
+  --v400:#a391f4;--v500:#8564ee;--v600:#7444e4;--v700:#6431d0;
+  --v800:#5429ae;--v900:#46238f;--v950:#2a1461;
+  --ink:#1a1635;--body:#3d3860;--muted:#7c78a0;--faint:#b8b4d8;
+  --white:#ffffff;--off:#f8f7ff;
+  --pass:#16a34a;--fail:#dc2626;--warn:#d97706;
+  --pass-bg:#f0fdf4;--fail-bg:#fef2f2;--warn-bg:#fffbeb;
+  --pass-b:#bbf7d0;--fail-b:#fecaca;--warn-b:#fde68a;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Instrument Sans',sans-serif;background:#fff;color:var(--body);line-height:1.6;overflow-x:hidden;}
+h1,h2,h3,h4{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-0.025em;line-height:1.1;color:var(--ink);}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--v50);}
+::-webkit-scrollbar-thumb{background:var(--v300);border-radius:99px;}
+
+.container{max-width:1140px;margin:0 auto;padding:0 32px;}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;font-family:inherit;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;border:none;font-size:15px;}
+.btn-primary{background:linear-gradient(135deg,var(--v600),var(--v800));color:#fff;padding:14px 28px;box-shadow:0 4px 20px rgba(100,49,208,.3);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(100,49,208,.42);}
+.btn-ghost{background:transparent;color:var(--v700);border:1.5px solid var(--v300);padding:13px 26px;}
+.btn-ghost:hover{background:var(--v50);border-color:var(--v500);}
+.btn-sm{padding:9px 20px;font-size:13px;border-radius:9px;}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--v100);color:var(--v700);border:1px solid var(--v200);border-radius:99px;padding:5px 14px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+
+/* Reveal */
+.reveal{opacity:0;transition:opacity .72s cubic-bezier(.16,1,.3,1),transform .72s cubic-bezier(.16,1,.3,1);}
+.reveal.up{transform:translateY(36px);}
+.reveal.left{transform:translateX(-36px);}
+.reveal.right{transform:translateX(36px);}
+.reveal.scale{transform:scale(.94);}
+.reveal.visible{opacity:1;transform:none;}
+.d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.3s;}.d4{transition-delay:.4s;}
+
+/* ── NAV ── */
+#nav{position:fixed;top:0;left:0;right:0;z-index:200;height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;transition:all .35s;}
+#nav.scrolled{background:rgba(255,255,255,.9);backdrop-filter:blur(18px);box-shadow:0 1px 0 rgba(194,185,249,.4);}
+.nav-logo{display:flex;align-items:center;gap:10px;}
+.logo-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--v600),var(--v800));display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(100,49,208,.35);}
+.logo-mark svg{width:17px;height:17px;}
+.logo-type{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;font-weight:800;color:var(--v950);}
+.nav-links{display:flex;gap:32px;}
+.nav-links a{font-size:14px;font-weight:500;color:var(--muted);transition:color .2s;}
+.nav-links a:hover{color:var(--v700);}
+.nav-right{display:flex;align-items:center;gap:14px;}
+.nav-signin{font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:color .2s;}
+.nav-signin:hover{color:var(--v700);}
+
+/* ── HERO ── */
+#hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:120px 32px 0;position:relative;overflow:hidden;background:#fff;}
+.hero-mesh{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 75% 55% at 50% -5%,rgba(132,100,238,.1) 0%,transparent 70%),
+  radial-gradient(ellipse 45% 40% at 92% 25%,rgba(84,41,174,.07) 0%,transparent 60%),
+  radial-gradient(ellipse 45% 40% at 8% 75%,rgba(132,100,238,.05) 0%,transparent 60%);}
+.hero-dots{position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(194,185,249,.55) 1px,transparent 1px);
+  background-size:38px 38px;
+  mask-image:radial-gradient(ellipse 85% 75% at 50% 25%,black 20%,transparent 75%);}
+.hshape{position:absolute;pointer-events:none;border-radius:50%;filter:blur(64px);animation:hfloat 9s ease-in-out infinite;}
+.hs1{width:440px;height:440px;background:rgba(132,100,238,.09);top:-100px;right:-100px;}
+.hs2{width:320px;height:320px;background:rgba(194,185,249,.14);bottom:60px;left:-70px;animation-delay:-5s;}
+.hs3{width:180px;height:180px;background:rgba(84,41,174,.07);top:38%;right:6%;animation-delay:-3s;}
+@keyframes hfloat{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-22px) scale(1.04);}}
+
+.hero-inner{position:relative;z-index:2;text-align:center;max-width:860px;width:100%;}
+.hero-announce{display:inline-flex;align-items:center;gap:9px;background:var(--v50);border:1px solid var(--v200);border-radius:99px;padding:6px 18px 6px 10px;font-size:12px;font-weight:600;color:var(--v700);margin-bottom:34px;animation:slideDown .8s .1s both;}
+.ann-dot{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--v500),var(--v700));display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ann-dot svg{width:11px;height:11px;}
+@keyframes slideDown{from{opacity:0;transform:translateY(-14px);}to{opacity:1;transform:translateY(0);}}
+
+.hero-h1{font-size:clamp(50px,7.5vw,92px);font-weight:800;color:var(--ink);margin-bottom:26px;animation:slideDown .8s .2s both;}
+.hero-h1 .strike{color:var(--fail);position:relative;}
+.hero-h1 .strike::after{content:'';position:absolute;left:-2px;right:-2px;top:52%;height:5px;background:var(--fail);border-radius:99px;transform:rotate(-1.5deg);}
+.hero-h1 em{font-style:normal;background:linear-gradient(135deg,var(--v600),var(--v800));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:19px;color:var(--muted);max-width:580px;margin:0 auto 42px;line-height:1.75;animation:slideDown .8s .3s both;}
+.hero-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:50px;animation:slideDown .8s .4s both;}
+.hero-proof{display:flex;align-items:center;gap:16px;justify-content:center;animation:slideDown .8s .5s both;}
+.proof-avs{display:flex;}
+.proof-av{width:34px;height:34px;border-radius:50%;border:2.5px solid #fff;font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;margin-left:-10px;box-shadow:0 2px 8px rgba(0,0,0,.1);}
+.proof-av:first-child{margin-left:0;}
+.proof-txt{font-size:13px;color:var(--faint);}
+.proof-txt strong{color:var(--v700);font-weight:700;}
+.proof-stars{color:var(--v400);font-size:13px;letter-spacing:2px;}
+
+/* Hero screen */
+.hero-screen{position:relative;z-index:2;width:100%;max-width:1020px;margin:60px auto 0;animation:screenIn 1s .55s both;}
+@keyframes screenIn{from{opacity:0;transform:perspective(1200px) rotateX(9deg) translateY(44px);}to{opacity:1;transform:perspective(1200px) rotateX(0) translateY(0);}}
+.screen-glow{position:absolute;inset:-50px;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 80% 55% at 50% 85%,rgba(132,100,238,.14),transparent 70%);}
+.screen-frame{background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--v200);box-shadow:0 2px 0 var(--v100),0 20px 60px rgba(100,49,208,.12),0 60px 120px rgba(100,49,208,.06);}
+.screen-bar{background:var(--v50);padding:12px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--v100);}
+.s-dot{width:12px;height:12px;border-radius:50%;}
+.s-url{flex:1;max-width:300px;margin:0 auto;background:#fff;border:1px solid var(--v200);border-radius:7px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--faint);}
+.screen-body{display:grid;grid-template-columns:190px 1fr;min-height:360px;}
+.sdb{background:#fff;border-right:1px solid var(--v100);padding:12px 10px;}
+.sdb-logo{display:flex;align-items:center;gap:7px;padding:7px 10px;margin-bottom:12px;}
+.sdb-lm{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,var(--v600),var(--v800));display:flex;align-items:center;justify-content:center;}
+.sdb-lm svg{width:12px;height:12px;}
+.sdb-lt{font-family:'Bricolage Grotesque',sans-serif;font-size:13px;font-weight:800;color:var(--v950);}
+.sdb-item{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:7px;font-size:11px;color:var(--faint);margin-bottom:1px;}
+.sdb-item.on{background:var(--v50);color:var(--v700);font-weight:600;box-shadow:inset 2px 0 0 var(--v500);}
+.sdb-item svg{width:12px;height:12px;flex-shrink:0;}
+.sdb-sec{font-size:9px;color:var(--v300);font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:12px 10px 5px;}
+.sdb-suite{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:6px;font-size:10px;color:var(--muted);margin-bottom:1px;}
+.sdb-suite.on{background:var(--v50);color:var(--v800);font-weight:600;}
+.sdb-d{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.smain{background:var(--off);padding:18px 22px;}
+.smain-t{font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:800;color:var(--v950);margin-bottom:3px;}
+.smain-s{font-size:10px;color:var(--faint);margin-bottom:14px;}
+.krow{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:14px;}
+.kc{background:#fff;border-radius:9px;padding:10px 12px;border:1px solid var(--v100);}
+.kn{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;line-height:1;margin-bottom:2px;}
+.kl{font-size:9px;color:var(--faint);}
+.kb{height:3px;border-radius:99px;margin-top:7px;}
+.sr{background:#fff;border-radius:8px;padding:9px 13px;display:flex;align-items:center;gap:9px;margin-bottom:6px;border:1px solid var(--v100);}
+.srn{font-size:11px;font-weight:600;color:var(--v900);flex:1;}
+.srt{font-size:9px;background:var(--v100);color:var(--v700);border-radius:99px;padding:2px 7px;font-weight:700;}
+.srb{width:68px;height:4px;background:var(--v100);border-radius:99px;overflow:hidden;}
+.srbi{height:100%;border-radius:99px;}
+.srp{font-size:10px;font-weight:800;font-family:'Bricolage Grotesque',sans-serif;width:28px;text-align:right;}
+
+/* ── LOGOS ── */
+#logos{padding:50px 0;background:#fff;border-top:1px solid var(--v100);border-bottom:1px solid var(--v100);}
+.logos-lbl{text-align:center;font-size:11px;color:var(--faint);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:26px;}
+.logos-row{display:flex;gap:48px;justify-content:center;align-items:center;flex-wrap:wrap;}
+.logo-n{font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:800;color:#d8d4f0;transition:color .2s;letter-spacing:-.02em;cursor:default;}
+.logo-n:hover{color:var(--v400);}
+
+/* ── PROBLEM ── */
+#problem{padding:130px 0;background:var(--off);}
+.prob-wrap{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;}
+.prob-h2{font-size:clamp(36px,4.5vw,56px);font-weight:800;margin-bottom:20px;}
+.prob-body{font-size:17px;color:var(--muted);line-height:1.8;margin-bottom:32px;}
+.pain-list{list-style:none;display:flex;flex-direction:column;gap:13px;}
+.pain-item{display:flex;align-items:flex-start;gap:12px;font-size:15px;color:var(--body);}
+.pain-ico{width:24px;height:24px;border-radius:7px;background:var(--fail-bg);border:1px solid var(--fail-b);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.pain-ico svg{width:11px;height:11px;}
+
+/* Excel mock */
+.xmock{background:#fff;border-radius:18px;border:1px solid var(--v200);overflow:hidden;box-shadow:0 8px 40px rgba(100,49,208,.09),0 2px 0 var(--v100);}
+.xbar{background:#1d6f42;padding:10px 16px;display:flex;align-items:center;gap:10px;}
+.xbar-t{font-size:12px;font-weight:600;color:rgba(255,255,255,.85);}
+.xbar-s{font-size:10px;color:rgba(255,255,255,.4);}
+.xrow{display:grid;grid-template-columns:28px 2fr 1fr 1fr;border-bottom:1px solid #f3f4f6;}
+.xrow.xhdr{background:#f9fafb;}
+.xc{padding:8px 10px;font-size:11px;color:#4b5563;border-right:1px solid #f3f4f6;}
+.xc.xhdr{font-weight:700;font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;background:#f9fafb;}
+.xc.cpass{color:var(--pass);font-weight:600;background:var(--pass-bg);}
+.xc.cfail{color:var(--fail);font-weight:600;background:var(--fail-bg);}
+.xc.cwarn{color:var(--warn);background:var(--warn-bg);}
+.xc.cerr{color:#9ca3af;font-style:italic;}
+.xfoot{padding:11px 16px;background:#fafafa;border-top:1px solid #f3f4f6;display:flex;align-items:center;gap:8px;font-size:11px;color:#9ca3af;}
+.xfoot-ico{width:18px;height:18px;border-radius:5px;background:var(--fail-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* ── FEATURES ── */
+#features{padding:130px 0;background:#fff;}
+.feat-hdr{text-align:center;margin-bottom:80px;}
+.feat-h2{font-size:clamp(38px,5vw,60px);font-weight:800;margin-bottom:16px;}
+.feat-sub{font-size:18px;color:var(--muted);max-width:540px;margin:0 auto;}
+.feat-row{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-bottom:110px;}
+.feat-row:last-child{margin-bottom:0;}
+.feat-row.flip .fv{order:-1;}
+.feat-num{font-family:'Bricolage Grotesque',sans-serif;font-size:12px;font-weight:800;color:var(--v400);letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.feat-num::before{content:'';display:inline-block;width:24px;height:2px;background:var(--v300);border-radius:99px;}
+.feat-h3{font-size:clamp(28px,3.5vw,40px);font-weight:800;margin-bottom:16px;}
+.feat-desc{font-size:17px;color:var(--muted);line-height:1.8;margin-bottom:26px;}
+.feat-blist{list-style:none;display:flex;flex-direction:column;gap:11px;}
+.feat-b{display:flex;align-items:flex-start;gap:10px;font-size:15px;color:var(--body);}
+.fchk{width:22px;height:22px;border-radius:7px;background:rgba(22,163,74,.1);border:1px solid var(--pass-b);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.fchk svg{width:10px;height:10px;}
+
+/* Feature visuals */
+.fv{position:relative;}
+.fvc{background:#fff;border-radius:20px;border:1px solid var(--v200);overflow:hidden;box-shadow:0 8px 40px rgba(100,49,208,.09),0 2px 0 var(--v100);}
+.fvc-head{padding:15px 20px;border-bottom:1px solid var(--v100);display:flex;align-items:center;gap:10px;background:var(--v50);}
+.fvc-ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.fvc-ico svg{width:14px;height:14px;}
+.fvc-title{font-size:13px;font-weight:700;color:var(--v900);}
+.fvc-body{padding:18px 20px;}
+/* dash mini */
+.dm-krow{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:12px;}
+.dmk{background:var(--off);border-radius:8px;padding:9px 11px;border:1px solid var(--v100);}
+.dmkn{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;font-weight:800;line-height:1;margin-bottom:2px;}
+.dmkl{font-size:9px;color:var(--faint);}
+.dmkb{height:3px;border-radius:99px;margin-top:6px;}
+.dm-suite{background:var(--off);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:9px;margin-bottom:5px;border:1px solid var(--v100);}
+.dmsn{font-size:11px;font-weight:600;color:var(--v900);flex:1;}
+.dmst{font-size:9px;background:var(--v100);color:var(--v700);border-radius:99px;padding:2px 7px;font-weight:700;}
+.dmsb{width:64px;height:4px;background:var(--v100);border-radius:99px;overflow:hidden;}
+.dmsbi{height:100%;border-radius:99px;}
+.dmsp{font-size:10px;font-weight:800;font-family:'Bricolage Grotesque',sans-serif;width:26px;text-align:right;}
+/* step mini */
+.stbl-head{display:grid;grid-template-columns:22px 1fr 1fr 88px;gap:7px;margin-bottom:6px;padding-bottom:7px;border-bottom:1px solid var(--v100);}
+.stbl-th{font-size:9px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;}
+.stbl-row{display:grid;grid-template-columns:22px 1fr 1fr 88px;gap:7px;margin-bottom:7px;align-items:center;}
+.st-n{width:20px;height:20px;border-radius:6px;background:var(--v50);border:1px solid var(--v100);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--v600);}
+.st-f{background:var(--off);border:1.5px solid var(--v100);border-radius:6px;padding:5px 8px;font-size:10px;color:var(--body);}
+.st-s{border-radius:6px;padding:4px 7px;font-size:9px;font-weight:700;text-align:center;border:1px solid;}
+/* team mini */
+.tm-row{display:flex;align-items:center;gap:11px;padding:9px 13px;background:var(--off);border-radius:9px;border:1px solid var(--v100);margin-bottom:8px;}
+.tm-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;}
+.tm-inf{flex:1;}
+.tm-nm{font-size:12px;font-weight:600;color:var(--ink);}
+.tm-st{font-size:10px;color:var(--faint);}
+.tm-b{font-size:10px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid;}
+/* float cards */
+.fv-float{position:absolute;background:#fff;border-radius:13px;border:1px solid var(--v200);padding:10px 14px;box-shadow:0 8px 28px rgba(100,49,208,.12);animation:cfloat 6s ease-in-out infinite;z-index:2;}
+@keyframes cfloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.ff1{bottom:-18px;right:-18px;animation-delay:-2s;}
+.ff2{top:-14px;left:-14px;animation-delay:-4s;}
+.ff-t{font-size:10px;font-weight:700;margin-bottom:4px;}
+.ff-v{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;}
+.ff-s{font-size:10px;color:var(--faint);margin-top:2px;}
+
+/* ── TESTIMONIALS (dark) ── */
+#testimonials{padding:130px 0;background:var(--v950);position:relative;overflow:hidden;}
+.t-bg-grad{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(132,100,238,.2),transparent 70%);}
+.t-hdr{text-align:center;margin-bottom:68px;position:relative;z-index:2;}
+.t-eyebrow{display:inline-flex;align-items:center;gap:6px;background:rgba(132,100,238,.14);border:1px solid rgba(194,185,249,.2);border-radius:99px;padding:5px 14px;font-size:11px;font-weight:700;color:var(--v300);letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px;}
+.t-h2{font-size:clamp(38px,5vw,58px);font-weight:800;color:#fff;margin-bottom:14px;}
+.t-sub{font-size:17px;color:rgba(194,185,249,.55);max-width:500px;margin:0 auto;}
+.t-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;position:relative;z-index:2;}
+.t-card{background:rgba(255,255,255,.04);border:1px solid rgba(194,185,249,.1);border-radius:20px;padding:26px;transition:all .25s;}
+.t-card:hover{background:rgba(132,100,238,.08);border-color:rgba(194,185,249,.22);transform:translateY(-4px);}
+.t-card.big{grid-column:span 2;background:linear-gradient(135deg,rgba(132,100,238,.13),rgba(84,41,174,.08));border-color:rgba(194,185,249,.18);}
+.t-stars{color:var(--v400);font-size:14px;letter-spacing:2px;margin-bottom:14px;}
+.t-q{font-size:15px;line-height:1.78;color:rgba(220,216,252,.78);margin-bottom:20px;font-style:italic;}
+.t-card.big .t-q{font-size:17px;color:#dcd8fc;}
+.t-auth{display:flex;align-items:center;gap:11px;}
+.t-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;}
+.t-nm{font-size:13px;font-weight:700;color:#fff;}
+.t-role{font-size:12px;color:rgba(194,185,249,.38);}
+
+/* ── CTA ── */
+#cta{padding:130px 0;background:#fff;position:relative;overflow:hidden;}
+.cta-bg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 65% 55% at 50% 110%,rgba(132,100,238,.07),transparent 70%);}
+.cta-inner{text-align:center;position:relative;z-index:2;max-width:720px;margin:0 auto;}
+.cta-badge{display:inline-flex;align-items:center;gap:8px;background:var(--v100);border:1px solid var(--v200);border-radius:99px;padding:5px 16px 5px 9px;font-size:12px;font-weight:700;color:var(--v700);margin-bottom:28px;}
+.cpulse{width:8px;height:8px;border-radius:50%;background:var(--v500);animation:cpulse 2s ease-in-out infinite;}
+@keyframes cpulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.45;transform:scale(1.5);}}
+.cta-h2{font-size:clamp(42px,6.5vw,76px);font-weight:800;margin-bottom:20px;line-height:1.05;}
+.cta-h2 span{background:linear-gradient(135deg,var(--v600),var(--v800));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.cta-sub{font-size:19px;color:var(--muted);margin-bottom:40px;line-height:1.72;}
+.cta-acts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
+.cta-note{font-size:12px;color:var(--faint);display:flex;gap:0;justify-content:center;flex-wrap:wrap;}
+.cta-note span{padding:0 8px;}
+.cta-note span+span{border-left:1px solid var(--v200);}
+
+/* ── FOOTER ── */
+footer{background:var(--v950);padding:56px 0 32px;}
+.fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:48px;}
+.fg-brand p{font-size:14px;color:rgba(194,185,249,.38);line-height:1.75;margin-top:14px;max-width:260px;}
+.fc-t{font-size:11px;font-weight:700;color:rgba(194,185,249,.3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px;}
+.fc-l{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.fc-l a{font-size:14px;color:rgba(194,185,249,.38);transition:color .2s;}
+.fc-l a:hover{color:var(--v300);}
+.fb{display:flex;justify-content:space-between;align-items:center;padding-top:28px;border-top:1px solid rgba(194,185,249,.08);font-size:13px;color:rgba(194,185,249,.22);}
+.fb-l{display:flex;gap:22px;}
+.fb-l a{color:rgba(194,185,249,.22);transition:color .2s;}
+.fb-l a:hover{color:var(--v400);}
+
+@media(max-width:900px){
+  .nav-links{display:none;}
+  .prob-wrap,.feat-row,.t-grid,.fg{grid-template-columns:1fr;}
+  .feat-row.flip .fv{order:unset;}
+  .t-card.big{grid-column:span 1;}
+  .screen-body{grid-template-columns:1fr;}.sdb{display:none;}
+  .krow,.dm-krow{grid-template-columns:repeat(3,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+    <span class="logo-type">QAForge</span>
+  </div>
+  <div class="nav-links">
+    <a href="#problem">Why QAForge</a>
+    <a href="#features">Features</a>
+    <a href="#testimonials">Reviews</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-signin">Sign in</span>
+    <button class="btn btn-primary btn-sm">Start free</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-mesh"></div>
+  <div class="hero-dots"></div>
+  <div class="hshape hs1"></div>
+  <div class="hshape hs2"></div>
+  <div class="hshape hs3"></div>
+  <div class="hero-inner">
+    <div class="hero-announce">
+      <div class="ann-dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+      AI-powered test generation — now live
+    </div>
+    <h1 class="hero-h1">Stop QA-ing in <span class="strike">Excel</span>.<br>Start <em>shipping quality</em>.</h1>
+    <p class="hero-sub">QAForge replaces your messy QA spreadsheets with a beautiful, real-time test management platform that your entire team will actually open.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" style="font-size:16px;padding:16px 32px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Get started — it's free
+      </button>
+      <button class="btn btn-ghost" style="font-size:16px;padding:15px 28px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+        Watch 2-min demo
+      </button>
+    </div>
+    <div class="hero-proof">
+      <div class="proof-avs">
+        <div class="proof-av" style="background:hsl(200,55%,45%)">M</div>
+        <div class="proof-av" style="background:hsl(262,55%,50%)">L</div>
+        <div class="proof-av" style="background:hsl(330,55%,50%)">S</div>
+        <div class="proof-av" style="background:hsl(160,48%,42%)">A</div>
+        <div class="proof-av" style="background:hsl(30,60%,48%)">K</div>
+      </div>
+      <div>
+        <div class="proof-stars">★★★★★</div>
+        <div class="proof-txt">Used by <strong>4,200+</strong> QA engineers worldwide</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-screen">
+    <div class="screen-glow"></div>
+    <div class="screen-frame">
+      <div class="screen-bar">
+        <div class="s-dot" style="background:#ff5f57"></div>
+        <div class="s-dot" style="background:#febc2e"></div>
+        <div class="s-dot" style="background:#28c840"></div>
+        <div class="s-url">app.qaforge.io/dashboard</div>
+      </div>
+      <div class="screen-body">
+        <div class="sdb">
+          <div class="sdb-logo">
+            <div class="sdb-lm"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+            <span class="sdb-lt">QAForge</span>
+          </div>
+          <div class="sdb-item on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</div>
+          <div class="sdb-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>Test Suites</div>
+          <div class="sdb-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Analytics</div>
+          <div class="sdb-sec">Suites</div>
+          <div class="sdb-suite on"><div class="sdb-d" style="background:#16a34a"></div>Authentication</div>
+          <div class="sdb-suite"><div class="sdb-d" style="background:#d97706"></div>Checkout Flow</div>
+          <div class="sdb-suite"><div class="sdb-d" style="background:#16a34a"></div>User Profile</div>
+          <div class="sdb-suite"><div class="sdb-d" style="background:#dc2626"></div>Search & Filter</div>
+        </div>
+        <div class="smain">
+          <div class="smain-t">Quality Dashboard</div>
+          <div class="smain-s">Live · 4 suites · 15 test cases · updated just now</div>
+          <div class="krow">
+            <div class="kc"><div class="kn" style="color:#16a34a">8</div><div class="kl">Passed</div><div class="kb" style="background:#16a34a;width:53%"></div></div>
+            <div class="kc"><div class="kn" style="color:#dc2626">3</div><div class="kl">Failed</div><div class="kb" style="background:#dc2626;width:20%"></div></div>
+            <div class="kc"><div class="kn" style="color:#d97706">2</div><div class="kl">In Progress</div><div class="kb" style="background:#d97706;width:13%"></div></div>
+            <div class="kc"><div class="kn" style="color:#7444e4">1</div><div class="kl">Blocked</div><div class="kb" style="background:#7444e4;width:7%"></div></div>
+            <div class="kc"><div class="kn" style="color:#9ca3af">1</div><div class="kl">Not Run</div><div class="kb" style="background:#9ca3af;width:7%"></div></div>
+          </div>
+          <div class="sr"><span class="srn">Authentication</span><span class="srt">Core</span><div class="srb"><div class="srbi" style="background:#16a34a;width:78%"></div></div><span class="srp" style="color:#16a34a">78%</span></div>
+          <div class="sr"><span class="srn">Checkout Flow</span><span class="srt">Revenue</span><div class="srb"><div class="srbi" style="background:#d97706;width:55%"></div></div><span class="srp" style="color:#d97706">55%</span></div>
+          <div class="sr"><span class="srn">User Profile</span><span class="srt">UX</span><div class="srb"><div class="srbi" style="background:#16a34a;width:90%"></div></div><span class="srp" style="color:#16a34a">90%</span></div>
+          <div class="sr"><span class="srn">Search & Filter</span><span class="srt">Feature</span><div class="srb"><div class="srbi" style="background:#dc2626;width:30%"></div></div><span class="srp" style="color:#dc2626">30%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGOS -->
+<section id="logos">
+  <div class="container">
+    <p class="logos-lbl">Trusted by QA teams at</p>
+    <div class="logos-row">
+      <span class="logo-n">Stripe</span><span class="logo-n">Notion</span><span class="logo-n">Vercel</span><span class="logo-n">Linear</span><span class="logo-n">Figma</span><span class="logo-n">Loom</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="container">
+    <div class="prob-wrap">
+      <div class="reveal left">
+        <div style="margin-bottom:18px"><span class="pill">The Problem</span></div>
+        <h2 class="prob-h2">Excel is killing your QA process.</h2>
+        <p class="prob-body">Your team is spending more time managing a spreadsheet than managing quality. Broken formulas, version conflicts, and zero visibility are holding you back.</p>
+        <ul class="pain-list">
+          <li class="pain-item"><div class="pain-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>No real-time collaboration — last writer wins</li>
+          <li class="pain-item"><div class="pain-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>Zero dashboard — pass rates are manual maths</li>
+          <li class="pain-item"><div class="pain-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>No audit trail — who changed what? Nobody knows</li>
+          <li class="pain-item"><div class="pain-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>Copy-paste chaos every sprint, every release</li>
+        </ul>
+      </div>
+      <div class="reveal right d2">
+        <div class="xmock">
+          <div class="xbar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <div><div class="xbar-t">QA_Testcases_v7_FINAL_FINAL_USE_THIS.xlsx</div><div class="xbar-s">Last modified: 3 weeks ago · by Unknown</div></div>
+          </div>
+          <div class="xrow xhdr"><div class="xc xhdr">#</div><div class="xc xhdr">Test Case</div><div class="xc xhdr">Status</div><div class="xc xhdr">Assignee</div></div>
+          <div class="xrow"><div class="xc">1</div><div class="xc">Valid login with email</div><div class="xc cpass">✓ Pass</div><div class="xc">Mia</div></div>
+          <div class="xrow"><div class="xc">2</div><div class="xc">Forgot password flow</div><div class="xc cfail">✗ Fail</div><div class="xc cerr">???</div></div>
+          <div class="xrow"><div class="xc">3</div><div class="xc">Stripe payment test</div><div class="xc cwarn">idk, check tab 3</div><div class="xc">Leo?</div></div>
+          <div class="xrow"><div class="xc cerr">4</div><div class="xc cerr">#REF! — broken formula</div><div class="xc cerr">#VALUE!</div><div class="xc cerr"></div></div>
+          <div class="xrow"><div class="xc cerr">5</div><div class="xc cerr">see other sheet maybe</div><div class="xc cwarn">TBD</div><div class="xc cerr">Sam (left)</div></div>
+          <div class="xfoot"><div class="xfoot-ico"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>3 broken formulas · no history · no idea who changed row 4</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="feat-hdr reveal up">
+      <div style="margin-bottom:18px"><span class="pill">Features</span></div>
+      <h2 class="feat-h2">Built for how QA teams actually work.</h2>
+      <p class="feat-sub">Everything you need in one focused tool — no bloat, no sprawl.</p>
+    </div>
+
+    <!-- F1 Dashboard -->
+    <div class="feat-row">
+      <div class="reveal left">
+        <div class="feat-num">01</div>
+        <h3 class="feat-h3">Your entire quality picture, live.</h3>
+        <p class="feat-desc">No more manually counting pass/fail cells. QAForge's dashboard updates in real time — pass rates, suite health, and blockers all in one glanceable view.</p>
+        <ul class="feat-blist">
+          <li class="feat-b"><div class="fchk"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>Live donut chart with pass rate</li>
+          <li class="feat-b"><div class="fchk"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>Color-coded progress bars per suite</li>
+          <li class="feat-b"><div class="fchk"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>Instant blocker feed — click straight to the issue</li>
+        </ul>
+      </div>
+      <div class="fv reveal right d2">
+        <div class="fvc">
+          <div class="fvc-head">
+            <div class="fvc-ico" style="background:rgba(132,100,238,.1)"><svg viewBox="0 0 24 24" fill="none" stroke="#7444e4" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+            <span class="fvc-title">Quality Dashboard</span>
+          </div>
+          <div class="fvc-body">
+            <div class="dm-krow">
+              <div class="dmk"><div class="dmkn" style="color:#16a34a">8</div><div class="dmkl">Passed</div><div class="dmkb" style="background:#16a34a;width:53%"></div></div>
+              <div class="dmk"><div class="dmkn" style="color:#dc2626">3</div><div class="dmkl">Failed</div><div class="dmkb" style="background:#dc2626;width:20%"></div></div>
+              <div class="dmk"><div class="dmkn" style="color:#d97706">2</div><div class="dmkl">Running</div><div class="dmkb" style="background:#d97706;width:13%"></div></div>
+              <div class="dmk"><div class="dmkn" style="color:#7444e4">1</div><div class="dmkl">Blocked</div><div class="dmkb" style="background:#7444e4;width:7%"></div></div>
+              <div class="dmk"><div class="dmkn" style="color:#9ca3af">1</div><div class="dmkl">Not Run</div><div class="dmkb" style="background:#9ca3af;width:7%"></div></div>
+            </div>
+            <div class="dm-suite"><span class="dmsn">Authentication</span><span class="dmst">Core</span><div class="dmsb"><div class="dmsbi" style="background:#16a34a;width:78%"></div></div><span class="dmsp" style="color:#16a34a">78%</span></div>
+            <div class="dm-suite"><span class="dmsn">Checkout Flow</span><span class="dmst">Revenue</span><div class="dmsb"><div class="dmsbi" style="background:#d97706;width:55%"></div></div><span class="dmsp" style="color:#d97706">55%</span></div>
+            <div class="dm-suite"><span class="dmsn">Search & Filter</span><span class="dmst">Feature</span><div class="dmsb"><div class="dmsbi" style="background:#dc2626;width:30%"></div></div><span class="dmsp" style="color:#dc2626">30%</span></div>
+          </div>
+        </div>
+        <div class="fv-float ff1">
+          <div class="ff-t" style="color:#16a34a">Pass Rate</div>
+          <div class="ff-v" style="color:#16a34a">53%</div>
+          <div class="ff-s">↑ 12% this sprint</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- F2 Steps -->
+    <div class="feat-row flip">
+      <div class="reveal right">
+        <div class="feat-num">02</div>
+        <h3 class="feat-h3">Step-by-step.<br>No tab switching.</h3>
+        <p class="feat-desc">Document exact test steps with actions and expected results. Update statuses inline as you execute — the whole team sees it happen live.</p>
+        <ul class="feat-blist">
+          <li class="feat-b"><div class="fchk"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>Inline editable steps — no modal popups</li>
+          <li class="feat-b"><div class="fchk"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>Status auto-syncs up to parent test case</li>
+          <li class="feat-b"><div class="fchk"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>Add, reorder, and delete steps instantly</li>
+        </ul>
+      </div>
+      <div class="fv reveal left d2">
+        <div class="fvc">
+          <div class="fvc-head">
+            <div class="fvc-ico" style="background:rgba(22,163,74,.1)"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <span class="fvc-title">Forgot Password — Test Steps</span>
+          </div>
+          <div class="fvc-body">
+            <div class="stbl-head"><div></div><div class="stbl-th">Action</div><div class="stbl-th">Expected</div><div class="stbl-th">Status</div></div>
+            <div class="stbl-row"><div class="st-n">1</div><div class="st-f">Click Forgot Password</div><div class="st-f">Email form appears</div><div class="st-s" style="background:var(--pass-bg);color:var(--pass);border-color:var(--pass-b)">✓ Passed</div></div>
+            <div class="stbl-row"><div class="st-n">2</div><div class="st-f">Enter valid email</div><div class="st-f">Confirmation shown</div><div class="st-s" style="background:var(--fail-bg);color:var(--fail);border-color:var(--fail-b)">✕ Failed</div></div>
+            <div class="stbl-row"><div class="st-n">3</div><div class="st-f">Open reset email link</div><div class="st-f">Link is present</div><div class="st-s" style="background:#f9fafb;color:#9ca3af;border-color:#e5e7eb">○ Not Run</div></div>
+          </div>
+        </div>
+        <div class="fv-float ff2">
+          <div class="ff-t" style="color:var(--fail)">1 Step Failed</div>
+          <div class="ff-s">Case auto-marked Failed</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- F3 Team -->
+    <div class="feat-row">
+      <div class="reveal left">
+        <div class="feat-num">03</div>
+        <h3 class="feat-h3">Your team,<br>always in sync.</h3>
+        <p class="feat-desc">Assign test cases, track who's working on what, and get a full activity log of every change. No more "did you test that?" in Slack.</p>
+        <ul class="feat-blist">
+          <li class="feat-b"><div class="fchk"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>Assign any case to any team member</li>
+          <li class="feat-b"><div class="fchk"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>Full audit trail — every change, timestamped</li>
+          <li class="feat-b"><div class="fchk"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>Pass rate analytics broken down by assignee</li>
+        </ul>
+      </div>
+      <div class="fv reveal right d2">
+        <div class="fvc">
+          <div class="fvc-head">
+            <div class="fvc-ico" style="background:rgba(217,119,6,.1)"><svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <span class="fvc-title">Team Performance</span>
+          </div>
+          <div class="fvc-body">
+            <div class="tm-row"><div class="tm-av" style="background:hsl(200,55%,45%)">M</div><div class="tm-inf"><div class="tm-nm">Mia</div><div class="tm-st">6 cases · 5 passed</div></div><div class="tm-b" style="background:var(--pass-bg);color:var(--pass);border-color:var(--pass-b)">83%</div></div>
+            <div class="tm-row"><div class="tm-av" style="background:hsl(262,55%,50%)">L</div><div class="tm-inf"><div class="tm-nm">Leo</div><div class="tm-st">4 cases · 1 blocked</div></div><div class="tm-b" style="background:var(--warn-bg);color:var(--warn);border-color:var(--warn-b)">50%</div></div>
+            <div class="tm-row"><div class="tm-av" style="background:hsl(330,55%,50%)">S</div><div class="tm-inf"><div class="tm-nm">Sam</div><div class="tm-st">3 cases · 1 in progress</div></div><div class="tm-b" style="background:var(--pass-bg);color:var(--pass);border-color:var(--pass-b)">67%</div></div>
+            <div class="tm-row"><div class="tm-av" style="background:hsl(160,48%,42%)">A</div><div class="tm-inf"><div class="tm-nm">Alex</div><div class="tm-st">2 cases · 2 not run</div></div><div class="tm-b" style="background:var(--fail-bg);color:var(--fail);border-color:var(--fail-b)">33%</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="t-bg-grad"></div>
+  <div class="container">
+    <div class="t-hdr reveal up">
+      <div class="t-eyebrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Customer Reviews</div>
+      <h2 class="t-h2">QA teams are raving.</h2>
+      <p class="t-sub">Join 4,200+ engineers who finally left Excel behind.</p>
+    </div>
+    <div class="t-grid">
+      <div class="t-card big reveal up">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-q">"We moved our entire QA process off Excel in one afternoon. The live dashboard alone saved us hours of weekly reporting — pass rate visibility went from 'check the spreadsheet' to real-time. It completely transformed how our team communicates about quality."</p>
+        <div class="t-auth"><div class="t-av" style="background:hsl(262,55%,50%)">R</div><div><div class="t-nm">Rachel Chen</div><div class="t-role">QA Lead · Stripe</div></div></div>
+      </div>
+      <div class="t-card reveal up d2">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-q">"My PM looks at QAForge during standups instead of asking me to narrate a spreadsheet. That alone is worth every penny."</p>
+        <div class="t-auth"><div class="t-av" style="background:hsl(330,55%,50%)">S</div><div><div class="t-nm">Sofia Andrade</div><div class="t-role">QA Manager · Vercel</div></div></div>
+      </div>
+      <div class="t-card reveal up d1">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-q">"Finally a tool that doesn't make QA an afterthought. The step editor is exactly what we needed — no more copy-pasting steps between docs."</p>
+        <div class="t-auth"><div class="t-av" style="background:hsl(200,55%,45%)">M</div><div><div class="t-nm">Marcus Webb</div><div class="t-role">Senior QA Engineer · Notion</div></div></div>
+      </div>
+      <div class="t-card reveal up d2">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-q">"The blocker triage view is a killer feature. I can see every failing case across all suites and get to the root cause in seconds."</p>
+        <div class="t-auth"><div class="t-av" style="background:hsl(160,48%,42%)">A</div><div><div class="t-nm">Alex Torres</div><div class="t-role">SDET · Linear</div></div></div>
+      </div>
+      <div class="t-card reveal up d3">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-q">"Onboarding took 10 minutes. Even devs started tracking their own test cases. That never happened with Excel."</p>
+        <div class="t-auth"><div class="t-av" style="background:hsl(30,60%,48%)">K</div><div><div class="t-nm">Kai Nakamura</div><div class="t-role">Eng Manager · Figma</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-bg"></div>
+  <div class="container">
+    <div class="cta-inner reveal scale">
+      <div class="cta-badge"><div class="cpulse"></div>No credit card required</div>
+      <h2 class="cta-h2">Ready to close that<br><span>spreadsheet forever?</span></h2>
+      <p class="cta-sub">Join 4,200+ QA engineers who stopped fighting Excel and started shipping quality faster. Setup takes under 10 minutes.</p>
+      <div class="cta-acts">
+        <button class="btn btn-primary" style="font-size:16px;padding:17px 36px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Start for free
+        </button>
+        <button class="btn btn-ghost" style="font-size:16px;padding:16px 30px;">Request a demo</button>
+      </div>
+      <div class="cta-note">
+        <span>Free forever plan</span><span>14-day Pro trial</span><span>Cancel anytime</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="fg">
+      <div class="fg-brand">
+        <div class="nav-logo"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><span class="logo-type" style="color:#fff">QAForge</span></div>
+        <p>The test management platform for teams who care about shipping quality — not managing spreadsheets.</p>
+      </div>
+      <div><div class="fc-t">Product</div><ul class="fc-l"><li><a href="#">Features</a></li><li><a href="#">Pricing</a></li><li><a href="#">Changelog</a></li><li><a href="#">Roadmap</a></li></ul></div>
+      <div><div class="fc-t">Company</div><ul class="fc-l"><li><a href="#">About</a></li><li><a href="#">Blog</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul></div>
+      <div><div class="fc-t">Resources</div><ul class="fc-l"><li><a href="#">Docs</a></li><li><a href="#">API</a></li><li><a href="#">Status</a></li><li><a href="#">Support</a></li></ul></div>
+    </div>
+    <div class="fb"><span>© 2025 QAForge, Inc.</span><div class="fb-l"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a></div></div>
+  </div>
+</footer>
+
+<script>
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 30); }, { passive: true });
+
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }});
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  [0.07, 0.045, 0.11].forEach((s, i) => {
+    const el = document.querySelectorAll('.hshape')[i];
+    if (el) el.style.transform = `translateY(${y * s}px)`;
+  });
+}, { passive: true });
+</script>
+</body>
+</html>

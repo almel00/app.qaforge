@@ -1,0 +1,696 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QAForge — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --v50:#f4f4fe;--v100:#edeafd;--v200:#dcd8fc;--v300:#c2b9f9;
+  --v400:#a391f4;--v500:#8564ee;--v600:#7444e4;--v700:#6431d0;
+  --v800:#5429ae;--v900:#46238f;--v950:#2a1461;
+  --ink:#1a1635;--body:#3d3860;--muted:#7c78a0;--faint:#b8b4d8;
+  --pass:#16a34a;--fail:#dc2626;--warn:#d97706;
+}
+html,body{height:100%;min-height:100dvh;overflow-x:hidden;overflow-y:auto;}
+body{font-family:'DM Sans',sans-serif;background:#fff;color:var(--body);display:flex;min-height:100dvh;}
+
+/* ══ LEFT PANEL ══ */
+.left{
+  width:52%;min-height:100dvh;
+  background:linear-gradient(145deg,var(--v950) 0%,var(--v800) 55%,var(--v600) 100%);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-start;
+  padding:40px 48px;
+  flex-shrink:0;
+}
+
+/* Animated mesh orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:orbFloat ease-in-out infinite;}
+.orb1{width:600px;height:600px;background:rgba(132,100,238,.35);top:-150px;right:-150px;animation-duration:12s;animation-delay:0s;}
+.orb2{width:400px;height:400px;background:rgba(84,41,174,.4);bottom:-100px;left:-100px;animation-duration:9s;animation-delay:-4s;}
+.orb3{width:300px;height:300px;background:rgba(194,185,249,.15);top:40%;left:20%;animation-duration:15s;animation-delay:-7s;}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(30px,-20px) scale(1.06);}66%{transform:translate(-20px,25px) scale(.96);}}
+
+/* Grid pattern */
+.grid-pat{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:52px 52px;
+}
+/* Diagonal accent line */
+.diag{position:absolute;top:0;right:0;width:1px;height:100%;background:linear-gradient(180deg,transparent,rgba(194,185,249,.3) 30%,rgba(194,185,249,.3) 70%,transparent);}
+
+.left-top{position:relative;z-index:2;}
+.left-logo{display:flex;align-items:center;gap:10px;}
+.lmark{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.15);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.2);}
+.lmark svg{width:18px;height:18px;}
+.ltype{font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:800;color:#fff;letter-spacing:-.02em;}
+
+.left-mid{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:26px 0 18px;width:min(94%,700px);margin:0 auto;}
+.left-h{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(36px,4vw,54px);font-weight:800;color:#fff;line-height:1.1;margin-bottom:16px;animation:leftReveal .9s .1s both;}
+.left-h em{font-style:normal;color:var(--v300);}
+.left-sub{font-size:18px;color:rgba(194,185,249,.7);line-height:1.7;max-width:700px;margin-bottom:28px;animation:leftReveal .9s .2s both;}
+@keyframes leftReveal{from{opacity:0;transform:translateX(-20px);}to{opacity:1;transform:translateX(0);}}
+
+/* Stats row */
+.stats-row{display:flex;gap:36px;animation:leftReveal .9s .3s both;}
+.stat{display:flex;flex-direction:column;gap:3px;}
+.stat-num{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;color:#fff;line-height:1;}
+.stat-lbl{font-size:11px;color:rgba(194,185,249,.5);font-weight:500;letter-spacing:.04em;}
+.stat-divider{width:1px;background:rgba(194,185,249,.15);align-self:stretch;}
+
+/* Mini dashboard card floating */
+.left-card{
+  position:relative;z-index:2;
+  background:rgba(255,255,255,.1);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.18);border-radius:18px;
+  padding:24px 26px;max-width:700px;width:min(100%,700px);
+  animation:leftReveal .9s .4s both, cardFloat 7s 1.2s ease-in-out infinite;
+}
+@keyframes cardFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.lc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.lc-title{font-size:12px;font-weight:700;color:rgba(255,255,255,.9);letter-spacing:.02em;}
+.lc-badge{display:flex;align-items:center;gap:5px;background:rgba(34,197,94,.18);border:1px solid rgba(34,197,94,.3);border-radius:99px;padding:3px 10px;font-size:10px;font-weight:700;color:#4ade80;}
+.lc-badge-dot{width:5px;height:5px;border-radius:50%;background:#4ade80;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.6);}}
+.lc-bars{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.lc-bar-row{display:flex;align-items:center;gap:10px;}
+.lc-bar-label{font-size:10px;color:rgba(194,185,249,.6);width:82px;flex-shrink:0;font-weight:500;}
+.lc-bar-track{flex:1;height:6px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;}
+.lc-bar-fill{height:100%;border-radius:99px;transition:width .8s ease;}
+.lc-bar-pct{font-size:10px;font-weight:700;width:28px;text-align:right;font-family:'Bricolage Grotesque',sans-serif;}
+.lc-footer{display:flex;align-items:center;justify-content:space-between;}
+.lc-kpis{display:flex;gap:16px;}
+.lc-kpi{text-align:center;}
+.lc-kpi-n{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;font-weight:800;line-height:1;}
+.lc-kpi-l{font-size:9px;color:rgba(194,185,249,.45);margin-top:2px;}
+.lc-avatars{display:flex;}
+.lc-av{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.15);font-size:9px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;margin-left:-7px;}
+.lc-av:first-child{margin-left:0;}
+
+
+/* ══ RIGHT PANEL ══ */
+.right{
+  flex:1;min-height:100dvh;overflow-y:auto;
+  display:flex;align-items:center;justify-content:center;
+  padding:48px 40px;background:#fff;position:relative;
+}
+.right::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--v600),var(--v400),var(--v600));
+  background-size:200% 100%;animation:shimmer 3s linear infinite;
+}
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+.form-wrap{width:100%;max-width:400px;animation:formIn .7s .1s both;}
+@keyframes formIn{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+
+/* Top bar */
+.form-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:52px;}
+.form-logo{display:flex;align-items:center;gap:8px;}
+.form-lmark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--v600),var(--v800));display:flex;align-items:center;justify-content:center;}
+.form-lmark svg{width:14px;height:14px;}
+.form-ltype{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:800;color:var(--v950);}
+.form-signup-link{font-size:13px;color:var(--muted);}
+.form-signup-link a{color:var(--v600);font-weight:600;transition:color .2s;}
+.form-signup-link a:hover{color:var(--v700);}
+
+/* Heading */
+.form-heading{margin-bottom:32px;}
+.form-h1{font-family:'Bricolage Grotesque',sans-serif;font-size:28px;font-weight:800;color:var(--ink);margin-bottom:6px;letter-spacing:-.025em;}
+.form-sub{font-size:14px;color:var(--muted);}
+
+/* Form fields */
+.field{margin-bottom:18px;position:relative;}
+.field-label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:7px;letter-spacing:.02em;}
+.field-input-wrap{position:relative;}
+.field-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:#c4c4cc;transition:color .2s;}
+.field-icon svg{width:16px;height:16px;}
+.field-input{
+  width:100%;padding:12px 14px 12px 42px;
+  border:1.5px solid #e5e7eb;border-radius:11px;
+  background:#fafafa;font-family:inherit;font-size:14px;color:var(--ink);
+  outline:none;transition:all .2s;
+  -webkit-appearance:none;
+}
+.field-input:focus{border-color:var(--v500);background:#fff;box-shadow:0 0 0 4px rgba(132,100,238,.1);}
+.field-input:focus ~ .field-icon,
+.field-input-wrap:focus-within .field-icon{color:var(--v500);}
+.field-input::placeholder{color:#d1d0e0;}
+/* Password toggle */
+.pass-toggle{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#c4c4cc;padding:2px;transition:color .2s;display:flex;align-items:center;}
+.pass-toggle:hover{color:var(--v500);}
+.pass-toggle svg{width:16px;height:16px;}
+/* Floating label effect */
+.field-input:not(:placeholder-shown) + .field-icon,
+.field-input:focus + .field-icon{color:var(--v500);}
+
+/* Remember / forgot row */
+.field-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+.checkbox-wrap{display:flex;align-items:center;gap:9px;cursor:pointer;}
+.checkbox-wrap input{display:none;}
+.checkbox-box{
+  width:18px;height:18px;border-radius:5px;border:1.5px solid #e5e7eb;
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;
+}
+.checkbox-wrap input:checked ~ .checkbox-box{background:var(--v600);border-color:var(--v600);}
+.checkbox-wrap input:checked ~ .checkbox-box svg{display:block;}
+.checkbox-box svg{display:none;width:10px;height:10px;}
+.checkbox-label{font-size:13px;color:var(--muted);font-weight:500;user-select:none;}
+.forgot-link{font-size:13px;color:var(--v600);font-weight:600;cursor:pointer;transition:color .2s;background:none;border:none;font-family:inherit;}
+.forgot-link:hover{color:var(--v700);}
+
+/* Submit button */
+.submit-btn{
+  width:100%;padding:14px;border-radius:12px;border:none;
+  background:linear-gradient(135deg,var(--v600),var(--v800));
+  color:#fff;font-size:15px;font-weight:700;font-family:inherit;
+  cursor:pointer;position:relative;overflow:hidden;
+  box-shadow:0 4px 20px rgba(100,49,208,.35);
+  transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-bottom:20px;
+}
+.submit-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(100,49,208,.45);}
+.submit-btn:hover::before{opacity:1;}
+.submit-btn:active{transform:translateY(0);}
+.submit-btn svg{width:16px;height:16px;}
+
+/* Loading state */
+.submit-btn.loading{pointer-events:none;}
+.submit-btn.loading .btn-text{opacity:0;}
+.submit-btn.loading .btn-spinner{display:block;}
+.btn-spinner{display:none;position:absolute;width:20px;height:20px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Error state */
+.field-error{font-size:12px;color:var(--fail);margin-top:6px;display:none;align-items:center;gap:5px;font-weight:500;}
+.field-error.show{display:flex;}
+.field-error svg{width:12px;height:12px;flex-shrink:0;}
+.field-input.error{border-color:var(--fail);background:#fffafa;}
+.field-input.error:focus{box-shadow:0 0 0 4px rgba(220,38,38,.08);}
+
+/* Success state */
+.success-msg{
+  display:none;flex-direction:column;align-items:center;text-align:center;
+  padding:32px 0;animation:formIn .5s both;
+}
+.success-msg.show{display:flex;}
+.success-icon{
+  width:64px;height:64px;border-radius:50%;
+  background:rgba(22,163,74,.1);border:2px solid rgba(22,163,74,.2);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:20px;
+  animation:successPop .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes successPop{from{opacity:0;transform:scale(.5);}to{opacity:1;transform:scale(1);}}
+.success-icon svg{width:28px;height:28px;}
+.success-h{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:var(--ink);margin-bottom:8px;}
+.success-s{font-size:14px;color:var(--muted);}
+
+/* Footer */
+.form-footer{text-align:center;font-size:12px;color:#d1d0e0;line-height:1.8;}
+.form-footer a{color:var(--faint);transition:color .2s;}
+.form-footer a:hover{color:var(--v500);}
+.form-footer span{margin:0 8px;}
+
+/* -"?-"? Responsive -"?-"? */
+@media(max-width:860px){
+  .left{display:none;}
+  .right{min-height:100dvh;align-items:flex-start;padding:28px 18px 34px;overflow-y:visible;}
+  .form-wrap{max-width:420px;}
+  .form-topbar{margin-bottom:32px;}
+  .form-heading{margin-bottom:22px;}
+  .field{margin-bottom:14px;}
+  .field-row{margin-bottom:20px;}
+  .submit-btn{margin-bottom:14px;}
+  .form-footer{padding-bottom:10px;}
+}
+
+@media(max-width:520px){
+  .right{padding:20px 14px 26px;}
+  .form-topbar{gap:10px;align-items:flex-start;}
+  .form-signup-link{font-size:12px;text-align:right;}
+  .form-h1{font-size:24px;}
+  .field-row{flex-direction:column;align-items:flex-start;gap:10px;}
+  .forgot-link{align-self:flex-end;}
+}
+
+@media(max-height:760px){
+  .right{align-items:flex-start;padding-top:22px;padding-bottom:28px;}
+  .form-topbar{margin-bottom:26px;}
+  .form-heading{margin-bottom:18px;}
+  .field{margin-bottom:12px;}
+  .submit-btn{padding:12px;margin-bottom:12px;}
+}
+
+@media(max-height:900px){
+  .left{padding:28px 36px;}
+  .left-mid{padding:26px 0;}
+  .left-sub{margin-bottom:26px;}
+  .stats-row{gap:22px;}
+  .left-card{padding:16px 18px;max-width:340px;}}
+
+@media(max-height:760px){
+  .left{padding:20px 24px;}
+  .left-mid{padding:18px 0;}
+  .left-h{font-size:clamp(28px,3vw,38px);margin-bottom:12px;}
+  .left-sub{font-size:14px;line-height:1.6;margin-bottom:16px;}
+  .stat-num{font-size:22px;}
+  .left-card{margin-top:8px;max-width:320px;}
+}
+/* -"?-"? Micro-animation: input fill indicator -"?-"? */
+.field-input:not(:placeholder-shown){background:#fff;}
+.strength-bar{display:none;height:3px;border-radius:99px;margin-top:8px;background:#f0f0f0;overflow:hidden;}
+.strength-bar.show{display:block;}
+.strength-fill{height:100%;border-radius:99px;transition:width .4s ease,background .4s ease;width:0%;}
+</style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="left">
+  <div class="grid-pat"></div>
+  <div class="diag"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <!-- Logo -->
+  <div class="left-top">
+    <div class="left-logo">
+      <div class="lmark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+      </div>
+      <span class="ltype">QAForge</span>
+    </div>
+  </div>
+
+  <!-- Main copy -->
+  <div class="left-mid">
+    <h2 class="left-h">Quality lives here.<br><em>Not in a spreadsheet.</em></h2>
+    <p class="left-sub">The test management platform your entire QA team will actually use — suites, cases, steps, and a real-time dashboard in one place.</p>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-num">4,200+</div>
+        <div class="stat-lbl">Engineers</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <div class="stat-num">98%</div>
+        <div class="stat-lbl">Left Excel</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <div class="stat-num">3 min</div>
+        <div class="stat-lbl">To onboard</div>
+      </div>
+    </div>
+
+    <!-- Floating dashboard card -->
+    
+    <div class="left-card">
+      <div class="lc-head">
+        <div class="lc-title">Current Sprint — Q4 Release</div>
+        <div class="lc-badge"><div class="lc-badge-dot"></div>Live</div>
+      </div>
+      <div class="lc-bars">
+        <div class="lc-bar-row">
+          <div class="lc-bar-label">Authentication</div>
+          <div class="lc-bar-track"><div class="lc-bar-fill" style="width:78%;background:rgba(74,222,128,.8)"></div></div>
+          <div class="lc-bar-pct" style="color:rgba(74,222,128,.9)">78%</div>
+        </div>
+        <div class="lc-bar-row">
+          <div class="lc-bar-label">Checkout Flow</div>
+          <div class="lc-bar-track"><div class="lc-bar-fill" style="width:55%;background:rgba(251,191,36,.8)"></div></div>
+          <div class="lc-bar-pct" style="color:rgba(251,191,36,.9)">55%</div>
+        </div>
+        <div class="lc-bar-row">
+          <div class="lc-bar-label">User Profile</div>
+          <div class="lc-bar-track"><div class="lc-bar-fill" style="width:90%;background:rgba(74,222,128,.8)"></div></div>
+          <div class="lc-bar-pct" style="color:rgba(74,222,128,.9)">90%</div>
+        </div>
+        <div class="lc-bar-row">
+          <div class="lc-bar-label">Search & Filter</div>
+          <div class="lc-bar-track"><div class="lc-bar-fill" style="width:30%;background:rgba(248,113,113,.8)"></div></div>
+          <div class="lc-bar-pct" style="color:rgba(248,113,113,.9)">30%</div>
+        </div>
+      </div>
+      <div class="lc-footer">
+        <div class="lc-kpis">
+          <div class="lc-kpi"><div class="lc-kpi-n" style="color:rgba(74,222,128,.9)">8</div><div class="lc-kpi-l">Passed</div></div>
+          <div class="lc-kpi"><div class="lc-kpi-n" style="color:rgba(248,113,113,.9)">3</div><div class="lc-kpi-l">Failed</div></div>
+          <div class="lc-kpi"><div class="lc-kpi-n" style="color:rgba(251,191,36,.9)">2</div><div class="lc-kpi-l">Running</div></div>
+        </div>
+        <div class="lc-avatars">
+          <div class="lc-av" style="background:hsl(200,55%,45%)">M</div>
+          <div class="lc-av" style="background:hsl(262,55%,50%)">L</div>
+          <div class="lc-av" style="background:hsl(330,55%,50%)">S</div>
+          <div class="lc-av" style="background:hsl(160,48%,42%)">A</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right">
+  <div class="form-wrap">
+
+    <!-- Topbar -->
+    <div class="form-topbar">
+      <div class="form-logo">
+        <div class="form-lmark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <span class="form-ltype">QAForge</span>
+      </div>
+      <div class="form-signup-link">No account? <a href="#">Sign up free</a></div>
+    </div>
+
+    <!-- Heading -->
+    <div class="form-heading">
+      <h1 class="form-h1">Welcome back</h1>
+      <p class="form-sub">Sign in to your workspace to continue</p>
+    </div>
+
+    <!-- Form (normal state) -->
+    <div id="login-form">
+      <!-- Email -->
+      <div class="field">
+        <label class="field-label" for="email">Work email</label>
+        <div class="field-input-wrap">
+          <input class="field-input" id="email" type="email" placeholder="you@company.com" autocomplete="email" oninput="clearError('email')"/>
+          <div class="field-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </div>
+        </div>
+        <div class="field-error" id="email-error">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span id="email-error-text">Please enter a valid email address</span>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="field">
+        <label class="field-label" for="password">Password</label>
+        <div class="field-input-wrap">
+          <input class="field-input" id="password" type="password" placeholder="Enter your password" autocomplete="current-password" oninput="clearError('password')"/>
+          <div class="field-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <button class="pass-toggle" id="pass-toggle" type="button" onclick="togglePassword()" title="Toggle password visibility">
+            <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+        <div class="field-error" id="password-error">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span id="password-error-text">Incorrect password</span>
+        </div>
+      </div>
+
+      <!-- Remember / Forgot -->
+      <div class="field-row">
+        <label class="checkbox-wrap">
+          <input type="checkbox" id="remember"/>
+          <div class="checkbox-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span class="checkbox-label">Remember me for 30 days</span>
+        </label>
+        <button class="forgot-link" onclick="showForgot()">Forgot password?</button>
+      </div>
+
+      <!-- Submit -->
+      <button class="submit-btn" id="submit-btn" onclick="handleSubmit()">
+        <div class="btn-spinner"></div>
+        <span class="btn-text" style="display:flex;align-items:center;gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Sign in to QAForge
+        </span>
+      </button>
+
+      <!-- Footer -->
+      <div class="form-footer">
+        By signing in you agree to our
+        <a href="#">Terms of Service</a>
+        <span>·</span>
+        <a href="#">Privacy Policy</a>
+      </div>
+    </div>
+
+    <!-- Success state (hidden initially) -->
+    <div class="success-msg" id="success-msg">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h3 class="success-h">You're in!</h3>
+      <p class="success-s">Redirecting to your dashboard...</p>
+    </div>
+
+    <!-- Forgot password state (hidden initially) -->
+    <div id="forgot-form" style="display:none;animation:formIn .4s both;">
+      <div style="margin-bottom:28px;">
+        <button onclick="showLogin()" style="background:none;border:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;padding:0;margin-bottom:20px;transition:color .2s;"
+          onmouseover="this.style.color='var(--v600)'" onmouseout="this.style.color='var(--muted)'">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Back to sign in
+        </button>
+        <h1 class="form-h1">Reset password</h1>
+        <p class="form-sub">Enter your email and we'll send a reset link</p>
+      </div>
+      <div class="field">
+        <label class="field-label" for="reset-email">Work email</label>
+        <div class="field-input-wrap">
+          <input class="field-input" id="reset-email" type="email" placeholder="you@company.com"/>
+          <div class="field-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        </div>
+      </div>
+      <button class="submit-btn" onclick="handleReset()" style="margin-top:8px;">
+        <span class="btn-text">Send reset link</span>
+      </button>
+      <div class="form-footer">We'll send a link valid for 24 hours to your inbox.</div>
+    </div>
+
+    <!-- Reset sent state (hidden initially) -->
+    <div id="reset-sent" style="display:none;text-align:center;padding:20px 0;animation:formIn .4s both;">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--v100);border:2px solid var(--v200);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--v600)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </div>
+      <h3 class="form-h1" style="font-size:22px;margin-bottom:8px;">Check your inbox</h3>
+      <p class="form-sub" style="margin-bottom:24px;">We sent a reset link to your email address. It expires in 24 hours.</p>
+      <button onclick="showLogin()" style="background:none;border:none;color:var(--v600);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:color .2s;"
+        onmouseover="this.style.color='var(--v700)'" onmouseout="this.style.color='var(--v600)'">← Back to sign in</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let supabaseClientPromise = null;
+let passVisible = false;
+
+async function getSupabaseContext() {
+  if (!supabaseClientPromise) {
+    supabaseClientPromise = import('/src/supabase-client.js')
+      .then((mod) => mod)
+      .catch(() => null);
+  }
+  const mod = await supabaseClientPromise;
+  if (!mod || !mod.isSupabaseConfigured || !mod.supabase) {
+    return null;
+  }
+  return mod;
+}
+
+function notifyAuthSuccess() {
+  window.parent?.postMessage({ type: 'qaforge:auth-success' }, '*');
+  if (window.parent === window) {
+    window.location.href = '/';
+  }
+}
+
+function togglePassword() {
+  passVisible = !passVisible;
+  const inp = document.getElementById('password');
+  const icon = document.getElementById('eye-icon');
+  inp.type = passVisible ? 'text' : 'password';
+  icon.innerHTML = passVisible
+    ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
+    : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+}
+
+// Native label + checkbox behavior already handles toggle correctly.
+
+
+function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+function showError(field, msg) {
+  const inp = document.getElementById(field);
+  const err = document.getElementById(field + '-error');
+  const errTxt = document.getElementById(field + '-error-text');
+  if (inp) inp.classList.add('error');
+  if (msg && errTxt) errTxt.textContent = msg;
+  if (err) err.classList.add('show');
+}
+
+function clearError(field) {
+  const inp = document.getElementById(field);
+  const err = document.getElementById(field + '-error');
+  if (inp) inp.classList.remove('error');
+  if (err) err.classList.remove('show');
+}
+
+function showSuccess(message) {
+  document.getElementById('login-form').style.display = 'none';
+  document.querySelector('.form-heading').style.display = 'none';
+  const successSub = document.querySelector('.success-s');
+  if (successSub && message) {
+    successSub.textContent = message;
+  }
+  document.getElementById('success-msg').classList.add('show');
+  setTimeout(notifyAuthSuccess, 500);
+}
+
+async function handleSubmit() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  let valid = true;
+
+  clearError('email');
+  clearError('password');
+
+  if (!email) { showError('email', 'Email is required'); valid = false; }
+  else if (!isValidEmail(email)) { showError('email', 'Please enter a valid email address'); valid = false; }
+
+  if (!password) { showError('password', 'Password is required'); valid = false; }
+  else if (password.length < 4) { showError('password', 'Password is too short'); valid = false; }
+
+  if (!valid) return;
+
+  const btn = document.getElementById('submit-btn');
+  btn.classList.add('loading');
+
+  try {
+    const ctx = await getSupabaseContext();
+    if (!ctx) {
+      throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+    }
+
+    const { error } = await ctx.supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    showSuccess('Redirecting to your dashboard...');
+  } catch (error) {
+    const message = error?.message || 'Could not sign in. Please try again.';
+    if (/invalid login credentials|invalid credentials/i.test(message)) {
+      showError('password', 'Incorrect email or password. Try again.');
+      document.getElementById('password').focus();
+    } else {
+      showError('password', message);
+    }
+  } finally {
+    btn.classList.remove('loading');
+  }
+}
+
+function showForgot() {
+  document.getElementById('login-form').style.display = 'none';
+  document.querySelector('.form-heading').style.display = 'none';
+  document.getElementById('forgot-form').style.display = 'block';
+}
+
+function showLogin() {
+  document.getElementById('forgot-form').style.display = 'none';
+  document.getElementById('reset-sent').style.display = 'none';
+  document.getElementById('success-msg').classList.remove('show');
+  document.getElementById('login-form').style.display = 'block';
+  document.querySelector('.form-heading').style.display = 'block';
+}
+
+async function handleReset() {
+  const email = document.getElementById('reset-email').value.trim();
+  if (!isValidEmail(email)) {
+    document.getElementById('reset-email').classList.add('error');
+    return;
+  }
+
+  try {
+    const ctx = await getSupabaseContext();
+    if (!ctx) {
+      throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+    }
+
+    const { error } = await ctx.supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + '/qaforge-login.html',
+    });
+    if (error) throw error;
+
+    document.getElementById('forgot-form').style.display = 'none';
+    document.getElementById('reset-sent').style.display = 'block';
+  } catch (error) {
+    document.getElementById('reset-email').classList.add('error');
+  }
+}
+
+function wireLoginNavigation() {
+  const signupLinks = document.querySelectorAll('.form-signup-link a');
+  signupLinks.forEach((link) => {
+    if (link.dataset.boundToApp === '1') return;
+    link.dataset.boundToApp = '1';
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      window.parent?.postMessage({ type: 'qaforge:open-signup' }, '*');
+      if (window.parent === window) {
+        window.location.href = '/qaforge-signup.html';
+      }
+    });
+  });
+}
+
+async function handleSessionOnLoad() {
+  const ctx = await getSupabaseContext();
+  if (!ctx) return;
+  const { data } = await ctx.supabase.auth.getSession();
+  if (data?.session) {
+    showSuccess('Signed in. Opening your dashboard...');
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    const ff = document.getElementById('forgot-form');
+    if (ff.style.display === 'block') { handleReset(); }
+    else if (document.getElementById('login-form').style.display !== 'none') { handleSubmit(); }
+  }
+});
+
+wireLoginNavigation();
+handleSessionOnLoad();
+setTimeout(() => document.getElementById('email').focus(), 600);
+</script>
+</body>
+</html>

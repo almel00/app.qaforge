@@ -1,0 +1,11 @@
+suite_name,suite_tag,case_title,case_priority,case_status,case_assignee,step_order,step_action,step_expected,step_status
+Authentication,Core,Valid login with email/password,High,Passed,mia@company.com,1,Navigate to /login,Login page renders,Passed
+Authentication,Core,Valid login with email/password,High,Passed,mia@company.com,2,Enter valid credentials,Fields accept input,Passed
+Authentication,Core,Valid login with email/password,High,Passed,mia@company.com,3,Click Sign In,User lands on dashboard,Passed
+Authentication,Core,Invalid password shows error,High,Failed,leo@company.com,1,Enter valid email and wrong password,Error message is shown,Failed
+Authentication,Core,Invalid password shows error,High,Failed,leo@company.com,2,Retry with wrong password again,Account remains blocked from login,Passed
+Checkout Flow,Revenue,Apply discount code,High,Not Run,sam@company.com,1,Add item to cart,Cart updates with selected item,Not Run
+Checkout Flow,Revenue,Apply discount code,High,Not Run,sam@company.com,2,Apply valid coupon,Discount appears in order summary,Not Run
+Checkout Flow,Revenue,Order confirmation email,Medium,Not Run,alex@company.com,,,,
+Search and Filter,Feature,Filter by category,Medium,In Progress,Mia,1,Open search page,Search page loads,Passed
+Search and Filter,Feature,Filter by category,Medium,In Progress,Mia,2,Select category filter,Only matching items remain,In Progress
